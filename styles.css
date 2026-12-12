@@ -175,3 +175,14 @@ a { color: inherit; }
   .games { grid-template-columns: 1fr; }
   .two { grid-template-columns: 1fr; }
 }
+
+/* ---------- v2 ---------- */
+.nav .seg-ver { margin: 8px 0 8px auto; flex: none; background: rgba(243,245,239,.12); }
+.nav .seg-ver button { color: #c9d0dc; font: 600 14px var(--display); letter-spacing: .02em; padding: 7px 12px; }
+.nav .seg-ver button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.formula-sm { font-size: clamp(22px, 3vw, 32px); }
+.zw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.zw-grid figure { margin: 0; }
+.zw-grid figcaption { font: 700 17px var(--display); margin-bottom: 6px; }
+.nav .seg-ver::before { content: "Score"; align-self: center; font: 600 13px var(--display); color: #8f99ab; padding: 0 8px 0 6px; }
+@media (max-width: 1240px) { .nav a { padding: 16px 9px; font-size: 16px; } }
