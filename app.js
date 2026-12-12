@@ -48,7 +48,8 @@
   const S = { match: null, sel: null, team: '', goals: false, zone: 'e' };
   let D, PASSES, byMatch, matchById, frameCache = {};
 
-  Promise.all([d3.json('data/summary.json'), d3.json('data/passes.json')]).then(([sum, pj]) => {
+  const VER = '2';
+  Promise.all([d3.json('data/summary.json?v=' + VER), d3.json('data/passes.json?v=' + VER)]).then(([sum, pj]) => {
     D = sum;
     const c = pj.cols;
     PASSES = c.v.map((_, i) => {
@@ -150,7 +151,7 @@
   }
 
   function getFrames(mid) {
-    if (!frameCache[mid]) frameCache[mid] = d3.json(`data/frames/${mid}.json`);
+    if (!frameCache[mid]) frameCache[mid] = d3.json(`data/frames/${mid}.json?v=${VER}`);
     return frameCache[mid];
   }
 
