@@ -45,17 +45,17 @@
   const width = (node, min = 260) => Math.max(min, node.clientWidth);
 
   // ---------- state ----------
-  const S = { match: null, sel: null, team: '', goals: false, zone: 'e', ver: 1 };
-  let D, SUM, PASSES, byMatch, matchById, frameCache = {};
+  const S = { match: null, sel: null, team: '', goals: false, zone: 'e' };
+  let D, PASSES, byMatch, matchById, frameCache = {};
 
-  Promise.all([d3.json('data/summary.json'), d3.json('data/summary_v2.json'), d3.json('data/passes.json')]).then(([sum, sum2, pj]) => {
-    SUM = { 1: sum, 2: sum2 }; D = sum;
+  Promise.all([d3.json('data/summary.json'), d3.json('data/passes.json')]).then(([sum, pj]) => {
+    D = sum;
     const c = pj.cols;
     PASSES = c.v.map((_, i) => {
       const mid = pj.matches[c.m[i]];
       return { i, m: mid, id: c.id[i], key: mid + '-' + c.id[i], team: pj.teams[c.t[i]], opp: pj.teams[c.o[i]], per: c.per[i], min: c.min[i], sec: c.sec[i],
         clock: c.min[i] + ':' + String(c.sec[i]).padStart(2, '0'), passer: pj.players[c.pa[i]], receiver: pj.players[c.re[i]],
-        x1: c.x1[i], y1: c.y1[i], x2: c.x2[i], y2: c.y2[i], P: c.P[i], d1: c.d1[i], d2: c.d2[i], v: c.v[i], v1: c.v[i], v2: c.v2[i], w: c.w[i], s: c.s[i], lb: !!c.lb[i], g: c.g[i] };
+        x1: c.x1[i], y1: c.y1[i], x2: c.x2[i], y2: c.y2[i], P: c.P[i], d1: c.d1[i], d2: c.d2[i], v: c.v[i], w: c.w[i], s: c.s[i], lb: !!c.lb[i], g: c.g[i] };
     });
     byMatch = d3.group(PASSES, (p) => p.m);
     matchById = new Map(D.matches.map((m) => [m.match_id, m]));
@@ -64,7 +64,6 @@
     intro(); lab(); hero(fin); zoneLab(); bracket(); per90(); styleMap(); journey(); zones(); clock(); ridge(); players(); topPasses(); games(); renderGame();
     window.addEventListener('resize', debounce(() => { zoneLab(); bracket(); per90(); styleMap(); journey(); zones(); clock(); ridge(); players(); renderGame(true); }, 200));
     navSpy();
-    document.querySelectorAll('[data-ver]').forEach((b) => b.addEventListener('click', () => setVer(+b.dataset.ver)));
   }).catch((e) => {
     document.querySelector('main').prepend(el('p', { className: 'wrap', textContent: 'The data files could not be loaded. If you opened this page straight from your computer, serve the folder over http, for example with "python3 -m http.server".' }));
     console.error(e);
@@ -90,21 +89,21 @@
   // ---------- formula lab ----------
   function lab() {
     const upd = () => {
-      const P = +$('#s-p').value, d1 = +$('#s-d1').value, d2 = +$('#s-d2').value;
-      const v = P * Math.sqrt((d2 + 1) / (d1 + 1));
+      const P = +$('#s-p').value, d1 = +$('#s-d1').value, d2 = +$('#s-d2').value, w = +$('#s-w').value;
+      const v = P * Math.sqrt((d2 + 1) / (d1 + 1)) * w; $('#o-w').textContent = '×' + f1(w);
       $('#o-p').textContent = P; $('#o-d1').textContent = f1(d1) + ' m'; $('#o-d2').textContent = f1(d2) + ' m'; $('#o-v').textContent = f2(v);
-      const all = PASSES.filter((p) => p.lb && p.s === 0).map((p) => p.v1).sort(d3.ascending);
+      const all = PASSES.filter((p) => p.lb && p.s === 0).map((p) => p.v).sort(d3.ascending);
       const pct = Math.round(d3.bisectLeft(all, v) / all.length * 100);
-      $('#o-say').textContent = `Better than ${pct}% of the ${f0(all.length)} line-breaking passes in the knockouts (original score).`;
+      $('#o-say').textContent = `Better than ${pct}% of the ${f0(all.length)} line-breaking passes in the knockouts.`;
     };
-    ['#s-p', '#s-d1', '#s-d2'].forEach((s) => $(s).addEventListener('input', upd)); upd();
+    ['#s-p', '#s-d1', '#s-d2', '#s-w'].forEach((s) => $(s).addEventListener('input', upd)); upd();
   }
 
   // ---------- hero replay ----------
   function hero(fin) {
     const best = D.match_team.filter((r) => r.match_id === fin.match_id).sort((a, b) => b.best - a.best)[0];
     const pass = PASSES.find((p) => p.m === fin.match_id && p.id === best.best_id);
-    $('#hero-caption').replaceChildren(document.createTextNode(`${pass.passer} to ${pass.receiver}, minute ${pass.min + 1} of the final. `), el('b', { textContent: `${pass.P} opponents outplayed, PPEI ${f2(pass.v1)}` }));
+    $('#hero-caption').replaceChildren(document.createTextNode(`${pass.passer} to ${pass.receiver}, minute ${pass.min + 1} of the final. `), el('b', { textContent: `${pass.P} opponents outplayed, PPEI ${f2(pass.v)}` }));
     getFrames(fin.match_id).then((F) => {
       const fr = F[pass.id]; if (!fr) return;
       const svg = d3.select('#hero-pitch'); const s = 6; svg.attr('viewBox', `-2 -2 ${120 * s + 4} ${80 * s + 4}`);
@@ -122,7 +121,7 @@
         const out = (d) => (d[2] & 1) && !(d[2] & 4) && d[0] > lo && d[0] < hi;
         const finish = () => {
           dots.filter(out).attr('fill', C.gold).attr('stroke', C.gold);
-          counter.text(`P = ${pass.P}`); svg.append('text').attr('x', 120 * s - 14).attr('y', 80 * s - 16).attr('text-anchor', 'end').attr('fill', C.gold).style('font', '800 40px "Barlow Condensed", "Arial Narrow", sans-serif').text(`PPEI ${f2(pass.v1)}`);
+          counter.text(`P = ${pass.P}`); svg.append('text').attr('x', 120 * s - 14).attr('y', 80 * s - 16).attr('text-anchor', 'end').attr('fill', C.gold).style('font', '800 40px "Barlow Condensed", "Arial Narrow", sans-serif').text(`PPEI ${f2(pass.v)}`);
           const near = (frame) => { const a = frame.find((d) => d[2] & 2); let nd = Infinity, n = null; frame.filter((d) => d[2] & 1).forEach((o) => { const dd = Math.hypot(o[0] - a[0], o[1] - a[1]); if (dd < nd) { nd = dd; n = o; } }); return [a, n, nd]; };
           const [a1, n1, r1] = near(pts);
           g.append('circle').attr('cx', a1[0] * s).attr('cy', a1[1] * s).attr('r', r1 * s).attr('fill', 'none').attr('stroke', C.chalk).attr('stroke-dasharray', '4 5');
@@ -377,19 +376,9 @@
     }));
   }
 
-  // ---------- version switch ----------
-  function setVer(v) {
-    if (v === S.ver) return;
-    S.ver = v; D = SUM[v];
-    PASSES.forEach((p) => { p.v = v === 2 ? p.v2 : p.v1; });
-    document.querySelectorAll('[data-ver]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.ver === v));
-    document.body.classList.toggle('is-v2', v === 2);
-    intro(); bracket(); per90(); styleMap(); journey(); zones(); clock(); ridge(); players(); topPasses(); renderGame();
-  }
-
-  // ---------- zone weights (v2) ----------
+  // ---------- zone weights ----------
   function zoneLab() {
-    const ZW = SUM[1].zone_weights.rows, host = $('#c-zw'); host.replaceChildren();
+    const ZW = D.zone_weights.rows, host = $('#c-zw'); host.replaceChildren();
     const THIRD = ['From your own third', 'From the middle third', 'From the final third'];
     const grid = el('div', { className: 'zw-grid' }); host.appendChild(grid);
     const boxes = THIRD.map((title) => { const box = el('div'); grid.appendChild(el('figure', {}, el('figcaption', { textContent: title }), box)); return box; });
@@ -409,29 +398,6 @@
       if (w >= 250) g.selectAll('text').data(cells.filter((r) => r.passes >= 5)).join('text').attr('x', (r) => (r.end_xband * 20 + 10) * s).attr('y', (r) => (YB[r.end_yband][0] + YB[r.end_yband][1] / 2) * s + 5)
         .attr('text-anchor', 'middle').text((r) => '×' + f1(r.weight)).style('fill', (r) => r.weight >= 1.6 ? C.ink : C.chalk).style('font', '700 14px "Barlow Condensed", "Arial Narrow", sans-serif').style('pointer-events', 'none');
     });
-    // who moved: teams
-    const h2 = $('#c-slope'); h2.replaceChildren();
-    const T1 = SUM[1].teams.map((t) => t.team), T2 = SUM[2].teams.map((t) => t.team);
-    const W = width(h2), rowH = 24, H = T1.length * rowH + 30, xl = Math.min(150, W * .36), xr = W - Math.min(150, W * .36);
-    const svg = d3.select(h2).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Team ranks by PPEI per 90, original against zone-weighted');
-    const yy = (i) => 26 + i * rowH;
-    svg.append('text').attr('x', xl).attr('y', 12).attr('text-anchor', 'end').text('Original').style('font', '700 15px "Barlow Condensed", "Arial Narrow", sans-serif').attr('fill', C.ink);
-    svg.append('text').attr('x', xr).attr('y', 12).text('Zone-weighted').style('font', '700 15px "Barlow Condensed", "Arial Narrow", sans-serif').attr('fill', C.ink);
-    T1.forEach((t, i) => {
-      const j = T2.indexOf(t), c = j < i ? C.turf : j > i ? C.coral : '#c3c8bd';
-      svg.append('line').attr('x1', xl + 8).attr('x2', xr - 8).attr('y1', yy(i) - 4).attr('y2', yy(j) - 4).attr('stroke', c).attr('stroke-width', j === i ? 1.4 : 3);
-      svg.append('text').attr('x', xl).attr('y', yy(i)).attr('text-anchor', 'end').text(`${t} ${i + 1}`).attr('fill', C.ink).style('font', '500 14px "Barlow Condensed", "Arial Narrow", sans-serif');
-      svg.append('text').attr('x', xr).attr('y', yy(j)).text(`${j + 1} ${t}`).style('fill', j === i ? C.ink2 : c).style('font', `${j === i ? 500 : 700} 14px "Barlow Condensed", "Arial Narrow", sans-serif`);
-    });
-    // who moved: players
-    const r1 = new Map(SUM[1].players.map((p, i) => [p.passer, i + 1]));
-    const top = SUM[2].players.slice(0, 40).map((p, i) => ({ ...p, a: r1.get(p.passer), b: i + 1 })).filter((p) => p.a - p.b >= 3).sort((x, y) => (y.a - y.b) - (x.a - x.b)).slice(0, 8);
-    $('#t-climb').replaceChildren(...top.map((p) => el('tr', {}, el('td', {}, el('strong', { textContent: p.passer }), el('br'), el('small', { textContent: p.team })),
-      el('td', { className: 'n', textContent: p.a }), el('td', { className: 'n', textContent: p.b }), el('td', { className: 'n v', textContent: '+' + (p.a - p.b) }))));
-    // overlap check
-    const ok = PASSES.filter((p) => p.s === 0 && p.P > 0), corr = (a, b) => { const ma = d3.mean(a), mb = d3.mean(b); let n = 0, x = 0, y = 0; a.forEach((v, i) => { n += (v - ma) * (b[i] - mb); x += (v - ma) ** 2; y += (b[i] - mb) ** 2; }); return n / Math.sqrt(x * y); };
-    const cd2 = corr(ok.map((p) => p.w), ok.map((p) => p.d2)), cv = corr(ok.map((p) => p.v1), ok.map((p) => p.v2));
-    $('#zw-check').textContent = `Does the weight just repeat d₂? Barely: across ${f0(ok.length)} forward passes, the zone weight and the receiver's space correlate at ${f2(cd2)}. Hard zones do tend to be tight, but the weight carries information d₂ doesn't. The two versions still agree broadly (correlation ${f2(cv)} pass by pass).`;
   }
 
   // ---------- game picker ----------
@@ -495,10 +461,9 @@
     const m = matchById.get(S.match), p = byMatch.get(S.match).find((x) => x.key === S.sel);
     const ro = $('#readout'), host = $('#frames');
     if (!p) { ro.replaceChildren(el('p', { textContent: 'Pick a pass from the list.' })); host.replaceChildren(); return; }
-    const base = `${p.P} × √((${f2(p.d2)} + 1) ÷ (${f2(p.d1)} + 1)) = ${f2(p.v1)}`;
-    const calc = p.s === 0 ? (S.ver === 2 ? `${base}, × zone weight ${f2(p.w)} = ${f2(p.v2)}` : base) : p.s === 1 ? 'The receiver was off camera at the reception, so this pass is not in the totals.' : 'No usable camera frame at this pass, so it cannot be scored.';
+    const calc = p.s === 0 ? `${p.P} × √((${f2(p.d2)} + 1) ÷ (${f2(p.d1)} + 1)) × ${f2(p.w)} = ${f2(p.v)}` : p.s === 1 ? 'The receiver was off camera at the reception, so this pass is not in the totals.' : 'No usable camera frame at this pass, so it cannot be scored.';
     ro.replaceChildren(el('h3', { textContent: `${p.passer} to ${p.receiver}` }), el('p', { className: 'meta', textContent: `${p.team}, minute ${p.min + 1}${p.g ? `, in the move for ${p.g}` : ''}` }),
-      el('div', { className: 'nums' }, ...[['P', 'opponents outplayed', p.P], ['d₁', 'metres, passer', p.d1 != null ? f1(p.d1) : '–'], ['d₂', 'metres, receiver', p.d2 != null ? f1(p.d2) : '–'], ...(S.ver === 2 ? [['×', 'zone weight', f2(p.w)]] : []), [S.ver === 2 ? 'PPEI v2' : 'PPEI', '', p.v != null ? f2(p.v) : '–', 'hl']]
+      el('div', { className: 'nums' }, ...[['P', 'opponents outplayed', p.P], ['d₁', 'metres, passer', p.d1 != null ? f1(p.d1) : '–'], ['d₂', 'metres, receiver', p.d2 != null ? f1(p.d2) : '–'], ['w', 'zone weight', f2(p.w)], ['PPEI', '', p.v != null ? f2(p.v) : '–', 'hl']]
         .map(([k, s, v, c]) => el('div', { className: c || '' }, el('b', { textContent: v ?? '–' }), el('span', { textContent: s ? `${k}, ${s}` : k })))),
       el('p', { className: 'calc', textContent: calc }));
     host.replaceChildren(el('p', { className: 'note', textContent: 'Loading player positions…' }));

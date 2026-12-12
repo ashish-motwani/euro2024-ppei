@@ -22,8 +22,8 @@
       <ul class="hero-stats" id="hero-stats"></ul>
     </div>
     <figure class="hero-figure">
-      <svg class="hero-pitch" id="hero-pitch" role="img" aria-label="Replay of Aymeric Laporte's pass to Marc Cucurella in the final, which took eight England players out of the game"></svg>
-      <figcaption class="hero-caption"><span id="hero-caption">Laporte to Cucurella in the final.</span><button class="btn-replay" id="hero-replay" type="button">Replay the pass</button></figcaption>
+      <svg class="hero-pitch" id="hero-pitch" role="img" aria-label="Replay of the highest-scoring pass of the final"></svg>
+      <figcaption class="hero-caption"><span id="hero-caption">The best pass of the final.</span><button class="btn-replay" id="hero-replay" type="button">Replay the pass</button></figcaption>
     </figure>
   </div>
 </header>
@@ -38,10 +38,6 @@
     <a href="#timing">Timing and spread</a>
     <a href="#players">Players</a>
     <a href="#explorer">Game explorer</a>
-    <div class="seg seg-ver" role="group" aria-label="Which score to show">
-      <button type="button" data-ver="1" aria-pressed="true">Original</button>
-      <button type="button" data-ver="2" aria-pressed="false">Weighted</button>
-    </div>
   </div>
 </nav>
 
@@ -50,14 +46,15 @@
 <section class="chapter" id="index">
   <div class="wrap">
     <h2>One number for a pass that beats the press</h2>
-    <p class="chapter-intro">A line-breaking pass takes opponents out of the game. The Pressure Passing Efficiency Index (PPEI) counts how many it takes out, then rewards it further when the passer was under pressure and the receiver ends up in space.</p>
+    <p class="chapter-intro">A line-breaking pass takes opponents out of the game. The Pressure Passing Efficiency Index (PPEI) counts how many it takes out, rewards it further when the passer was under pressure and the receiver ends up in space, and weights it by how hard the zone it lands in is to reach.</p>
     <div class="formula-row">
       <div>
-        <div class="formula" aria-label="PPEI equals P times the square root of d2 plus 1 over d1 plus 1">PPEI = P × √<span class="frac"><span>d₂ + 1</span><span>d₁ + 1</span></span></div>
+        <div class="formula" aria-label="PPEI equals P times the square root of d2 plus 1 over d1 plus 1, times w">PPEI = P × √<span class="frac"><span>d₂ + 1</span><span>d₁ + 1</span></span> × w</div>
         <dl class="defs">
           <div><dt>P</dt><dd>Opponents outplayed: the outfield players standing, along the length of the pitch, between where the pass is played and where it is received.</dd></div>
           <div><dt>d₁</dt><dd>Metres from the passer to the nearest opponent when the ball is played. Small means the passer was under pressure.</dd></div>
           <div><dt>d₂</dt><dd>Metres from the receiver to the nearest opponent when the ball arrives. Large means the receiver has time and space.</dd></div>
+          <div><dt>w</dt><dd>Zone weight: how hard it is to complete a pass into the zone where this one lands. Above 1 for hard zones, below 1 for easy ones.</dd></div>
         </dl>
         <p class="chapter-intro" style="margin-top:22px">Only completed passes that outplay at least two opponents count as line-breaking passes, and those are the passes this page scores.</p>
       </div>
@@ -67,6 +64,7 @@
         <label>Opponents outplayed, P <output id="o-p">6</output><input type="range" id="s-p" min="2" max="10" step="1" value="6"></label>
         <label>Passer to nearest opponent, d₁ <output id="o-d1">2.0 m</output><input type="range" id="s-d1" min="0" max="20" step="0.5" value="2"></label>
         <label>Receiver to nearest opponent, d₂ <output id="o-d2">8.0 m</output><input type="range" id="s-d2" min="0" max="20" step="0.5" value="8"></label>
+        <label>Zone weight, w <output id="o-w">×1.0</output><input type="range" id="s-w" min="0.5" max="2.5" step="0.1" value="1"></label>
         <div class="lab-result"><b id="o-v">10.39</b><span id="o-say">A strong line-breaking pass.</span></div>
       </div>
     </div>
@@ -76,35 +74,11 @@
 <section class="chapter" id="zone-weights">
   <div class="wrap">
     <h2>Not every line is equally hard to break</h2>
-    <p class="chapter-intro">Beating six players with a pass into your own half is not the same as beating six into the opponent's box. So there is a second version of the score that multiplies each pass by how hard its zone is. The weights come from the data, not opinion: across all 49,225 open-play passes at Euro 2024, how often did passes from that third into that zone find a teammate? A zone where passes usually fail gets a weight above 1, an easy one gets less than 1.</p>
-    <div class="formula formula-sm" aria-label="PPEI version 2 equals PPEI times zone weight">PPEI v2 = PPEI × zone weight</div>
-    <div class="panel" style="margin-top:22px">
+    <p class="chapter-intro">Beating six players with a pass into your own half is not the same as beating six into the opponent's box. The zone weight w captures that, and it comes from the data rather than opinion: across all 49,225 open-play passes at Euro 2024, how often did passes from that third into that zone find a teammate? Zones where passes usually fail count for more.</p>
+    <div class="panel">
       <h3>The zone weights</h3>
       <p class="note">Each pitch shows passes starting in the dashed third, attacking to the right. Gold zones are hard to reach and count for more; dark zones are easy and count for less. The weight is the overall completion rate (85%) divided by that zone's rate, pulled towards 1 where there are few passes and kept between 0.5 and 2.5.</p>
       <div class="chart" id="c-zw"></div>
-      <p class="note" id="zw-check" style="margin:18px 0 0"></p>
-    </div>
-    <div class="two" style="margin-top:28px">
-      <div class="panel">
-        <h3>Teams barely move</h3>
-        <p class="note">Rank by PPEI per 90. Green rose with the zone weights, coral fell.</p>
-        <div class="chart" id="c-slope"></div>
-      </div>
-      <div class="panel">
-        <h3>Attackers climb</h3>
-        <p class="note">Players in the zone-weighted top 40 who rose most. Their line-breaking passes land in the hardest zones, so the weights lift them.</p>
-        <div class="list-wrap">
-          <table class="list" aria-label="Players who rose most with zone weights">
-            <thead><tr><th>Player</th><th class="n">Original rank</th><th class="n">New rank</th><th class="n">Rise</th></tr></thead>
-            <tbody id="t-climb"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-    <p class="chapter-intro" style="margin-top:22px">Switch every chart on this page to the zone-weighted score here, or with the switch in the menu bar.</p>
-    <div class="seg" role="group" aria-label="Which score to show">
-      <button type="button" data-ver="1" aria-pressed="true">Original score</button>
-      <button type="button" data-ver="2" aria-pressed="false">Zone-weighted score</button>
     </div>
   </div>
 </section>
@@ -249,17 +223,17 @@
     <div>
       <h2>How this was made</h2>
       <ul>
-        <li>Event data and 360 freeze frames for all 15 Euro 2024 knockout games come from StatsBomb's free open data. A 360 frame records every player visible in the broadcast picture at the moment of an event.</li>
+        <li>Event data and 360 freeze frames for all 15 Euro 2024 knockout games (and events from all 51 games for the zone weights) come from StatsBomb's free open data. A 360 frame records every player visible in the broadcast picture at the moment of an event.</li>
         <li>Only completed passes are scored. P counts outfield opponents visible in the frame at the pass whose position along the pitch lies strictly between the start and end of the pass. Backward and square passes get P = 0. Goalkeepers are left out of P but count for d₁ and d₂.</li>
         <li>d₁ uses the frame at the pass and d₂ the frame at the reception, converted from yards to metres.</li>
         <li>Players off camera are missing, so P can be undercounted and d₁ or d₂ overstated, mostly on long balls and switches of play. Passes with no frame at the reception are left out of the totals.</li>
-        <li>Zone weights (version 2): the pitch is split into six 20-yard bands along its length and three channels across it (the two wings outside the width of the box, and the centre). For each start third and end zone, the completion rate of open-play passes across all 51 Euro 2024 games is shrunk towards the overall rate with 30 pseudo-passes. The weight is the overall rate divided by that rate, kept between 0.5 and 2.5.</li>
+        <li>Zone weights: the pitch is split into six 20-yard bands along its length and three channels across it (the two wings outside the width of the box, and the centre). For each start third and end zone, the completion rate of open-play passes across all 51 Euro 2024 games is shrunk towards the overall rate with 30 pseudo-passes. The weight is the overall rate divided by that rate, kept between 0.5 and 2.5.</li>
         <li>Extra time is included, penalty shoot-outs are not. Per-90 figures divide by the minutes each game actually lasted.</li>
       </ul>
     </div>
     <div class="credit">
       <p>Data: <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a>.</p>
-      <p>Metric: Pressure Passing Efficiency Index, P × √((d₂ + 1) / (d₁ + 1)).</p>
+      <p>Metric: Pressure Passing Efficiency Index, P × √((d₂ + 1) / (d₁ + 1)) × w.</p>
       <p id="foot-totals"></p>
       <p>Analysis and design by Dhushyanthan.</p>
     </div>
