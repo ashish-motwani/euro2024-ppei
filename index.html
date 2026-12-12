@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who broke the lines at Euro 2024? · Pressure Passing Efficiency Index</title>
+<meta name="description" content="A pass-by-pass look at line-breaking passes across all 15 Euro 2024 knockout games, measured with the Pressure Passing Efficiency Index and StatsBomb 360 data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%232e6b3e%27/%3E%3Cpath d=%27M6 24L26 8%27 stroke=%27%23f2b705%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="hero-kicker">Euro 2024 knockout rounds, from the round of 16 to the final in Berlin</p>
+      <h1>Who broke the lines at Euro 2024?</h1>
+      <p class="hero-lede" id="hero-lede">A pass-by-pass look at how teams played through pressure, measured with the Pressure Passing Efficiency Index.</p>
+      <ul class="hero-stats" id="hero-stats"></ul>
+    </div>
+    <figure class="hero-figure">
+      <svg class="hero-pitch" id="hero-pitch" role="img" aria-label="Replay of Aymeric Laporte's pass to Marc Cucurella in the final, which took eight England players out of the game"></svg>
+      <figcaption class="hero-caption"><span id="hero-caption">Laporte to Cucurella in the final.</span><button class="btn-replay" id="hero-replay" type="button">Replay the pass</button></figcaption>
+    </figure>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#index">The index</a>
+    <a href="#bracket">The bracket</a>
+    <a href="#teams">Teams</a>
+    <a href="#zones">On the pitch</a>
+    <a href="#timing">Timing and spread</a>
+    <a href="#players">Players</a>
+    <a href="#explorer">Game explorer</a>
+  </div>
+</nav>
+
+<main>
+
+<section class="chapter" id="index">
+  <div class="wrap">
+    <h2>One number for a pass that beats the press</h2>
+    <p class="chapter-intro">A line-breaking pass takes opponents out of the game. The Pressure Passing Efficiency Index (PPEI) counts how many it takes out, then rewards it further when the passer was under pressure and the receiver ends up in space.</p>
+    <div class="formula-row">
+      <div>
+        <div class="formula" aria-label="PPEI equals P times the square root of d2 plus 1 over d1 plus 1">PPEI = P × √<span class="frac"><span>d₂ + 1</span><span>d₁ + 1</span></span></div>
+        <dl class="defs">
+          <div><dt>P</dt><dd>Opponents outplayed: the outfield players standing, along the length of the pitch, between where the pass is played and where it is received.</dd></div>
+          <div><dt>d₁</dt><dd>Metres from the passer to the nearest opponent when the ball is played. Small means the passer was under pressure.</dd></div>
+          <div><dt>d₂</dt><dd>Metres from the receiver to the nearest opponent when the ball arrives. Large means the receiver has time and space.</dd></div>
+        </dl>
+        <p class="chapter-intro" style="margin-top:22px">Only completed passes that outplay at least two opponents count as line-breaking passes, and those are the passes this page scores.</p>
+      </div>
+      <div class="lab" id="lab">
+        <h3>Try it</h3>
+        <p class="note">Move the sliders to see how each part changes the score.</p>
+        <label>Opponents outplayed, P <output id="o-p">6</output><input type="range" id="s-p" min="2" max="10" step="1" value="6"></label>
+        <label>Passer to nearest opponent, d₁ <output id="o-d1">2.0 m</output><input type="range" id="s-d1" min="0" max="20" step="0.5" value="2"></label>
+        <label>Receiver to nearest opponent, d₂ <output id="o-d2">8.0 m</output><input type="range" id="s-d2" min="0" max="20" step="0.5" value="8"></label>
+        <div class="lab-result"><b id="o-v">10.39</b><span id="o-say">A strong line-breaking pass.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="bracket">
+  <div class="wrap">
+    <h2>The road to Berlin, drawn in PPEI</h2>
+    <p class="chapter-intro" id="bracket-intro">Every knockout tie. The bar behind each team shows how much PPEI it created in that game, and the lines between rounds get thicker when the team that went through broke more lines. Select a tie to open it in the game explorer.</p>
+    <div class="panel"><div class="scroll-x"><div class="chart" id="c-bracket"></div></div></div>
+  </div>
+</section>
+
+<section class="chapter" id="teams">
+  <div class="wrap">
+    <h2>How often, and how well</h2>
+    <p class="chapter-intro" id="teams-intro"></p>
+    <div class="two">
+      <div class="panel">
+        <h3>PPEI per 90 minutes</h3>
+        <p class="note">Totals are scaled to 90 minutes because teams played between one and four games, some with extra time.</p>
+        <div class="chart" id="c-per90"></div>
+      </div>
+      <div class="panel">
+        <h3>Style map</h3>
+        <p class="note">Across: line-breaking passes per 90. Up: PPEI per line-breaking pass. Dashed lines mark the median of the 16 teams.</p>
+        <div class="legend" id="l-style"></div>
+        <div class="chart" id="c-style"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:28px">
+      <h3>Round by round</h3>
+      <p class="note">PPEI per 90 minutes in each game. The four semi-finalists are in colour. A filled dot means the team went through.</p>
+      <div class="chart" id="c-journey"></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="zones">
+  <div class="wrap">
+    <h2>Where each team broke the lines</h2>
+    <p class="chapter-intro">One pitch per team, attacking to the right. Each 10-yard square glows gold with the PPEI per 90 of line-breaking passes in it, on one scale for every team, so the pitches can be compared directly.</p>
+    <div class="seg" role="group" aria-label="Show where passes">
+      <button type="button" data-zone="e" aria-pressed="true">Where passes were received</button>
+      <button type="button" data-zone="s" aria-pressed="false">Where passes started</button>
+    </div>
+    <div class="chart" id="c-zones"></div>
+  </div>
+</section>
+
+<section class="chapter" id="timing">
+  <div class="wrap">
+    <h2>When lines broke, and how cleanly</h2>
+    <div class="two">
+      <div class="panel">
+        <h3>The PPEI clock</h3>
+        <p class="note">Each wedge is five minutes, clockwise from kick-off. Longer wedges mean more PPEI per game, both teams together. After 90 minutes only the five games that went to extra time count. First-half stoppage time shares the 45–50 wedge with the start of the second half.</p>
+        <div class="chart" id="c-clock"></div>
+      </div>
+      <div class="panel">
+        <h3>PPEI fingerprints</h3>
+        <p class="note">The spread of each team's line-breaking passes, from modest to spectacular. The tick marks the median, and teams are ordered by it.</p>
+        <div class="chart" id="c-ridge"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="players">
+  <div class="wrap">
+    <h2>The line-breakers</h2>
+    <p class="chapter-intro" id="players-intro"></p>
+    <div class="two">
+      <div class="panel">
+        <h3>Top 15 passers by total PPEI</h3>
+        <p class="note">The figures after each name are games played and line-breaking passes.</p>
+        <div class="chart" id="c-players"></div>
+      </div>
+      <div class="panel">
+        <h3>The 25 best passes of the knockouts</h3>
+        <p class="note">Select a pass to see it on the pitch.</p>
+        <div class="list-wrap">
+          <table class="list" aria-label="Top 25 passes by PPEI">
+            <thead><tr><th class="rank">#</th><th>Pass</th><th>Game</th><th class="n">P</th><th class="n">PPEI</th></tr></thead>
+            <tbody id="t-top"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="explorer">
+  <div class="wrap">
+    <h2>Game explorer</h2>
+    <p class="chapter-intro">Pick any knockout game, then any line-breaking pass in it, to see where every visible player stood when it was played and when it arrived.</p>
+    <div class="games" id="games"></div>
+    <div class="scoreline" id="scoreline"></div>
+
+    <div class="panel">
+      <div class="explorer">
+        <div>
+          <div class="filters">
+            <label>Team <select id="f-team"></select></label>
+            <label><input type="checkbox" id="f-goals"> Moves that ended in a goal</label>
+          </div>
+          <div class="list-wrap">
+            <table class="list" aria-label="Line-breaking passes in this game">
+              <thead><tr><th>Min</th><th>Pass</th><th class="n">P</th><th class="n">PPEI</th></tr></thead>
+              <tbody id="t-passes"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="readout" id="readout"></div>
+          <div class="legend" id="l-frame"></div>
+          <div class="pitches" id="frames"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two" style="margin-top:28px">
+      <div class="panel"><h3 id="map-h-home">Line-breaking passes</h3><p class="note">Thicker, brighter arrows scored higher. Select one to open it above.</p><div class="chart" id="c-map-home"></div></div>
+      <div class="panel"><h3 id="map-h-away">Line-breaking passes</h3><p class="note">Both teams attack to the right.</p><div class="chart" id="c-map-away"></div></div>
+    </div>
+    <div class="panel" style="margin-top:28px">
+      <h3>How the game unfolded</h3>
+      <p class="note">Running total of PPEI by minute, with goals marked in the scorer's colour.</p>
+      <div class="legend" id="l-timeline"></div>
+      <div class="chart" id="c-timeline"></div>
+    </div>
+    <div class="two" style="margin-top:28px">
+      <div class="panel"><h3>Who broke the lines in this game</h3><p class="note">Total PPEI by passer, with line-breaking passes in brackets.</p><div class="chart" id="c-gplayers"></div></div>
+      <div class="panel"><h3>Pressure against space</h3><p class="note">Each dot is a line-breaking pass, sized by P. Dots above the diagonal escaped tight marking into more space.</p><div class="legend" id="l-scatter"></div><div class="chart" id="c-scatter"></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <h2>How this was made</h2>
+      <ul>
+        <li>Event data and 360 freeze frames for all 15 Euro 2024 knockout games come from StatsBomb's free open data. A 360 frame records every player visible in the broadcast picture at the moment of an event.</li>
+        <li>Only completed passes are scored. P counts outfield opponents visible in the frame at the pass whose position along the pitch lies strictly between the start and end of the pass. Backward and square passes get P = 0. Goalkeepers are left out of P but count for d₁ and d₂.</li>
+        <li>d₁ uses the frame at the pass and d₂ the frame at the reception, converted from yards to metres.</li>
+        <li>Players off camera are missing, so P can be undercounted and d₁ or d₂ overstated, mostly on long balls and switches of play. Passes with no frame at the reception are left out of the totals.</li>
+        <li>Extra time is included, penalty shoot-outs are not. Per-90 figures divide by the minutes each game actually lasted.</li>
+      </ul>
+    </div>
+    <div class="credit">
+      <p>Data: <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a>.</p>
+      <p>Metric: Pressure Passing Efficiency Index, P × √((d₂ + 1) / (d₁ + 1)).</p>
+      <p id="foot-totals"></p>
+      <p>Analysis and design by Dhushyanthan.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
